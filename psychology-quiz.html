@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>心灵能量晴雨表 · 心理风格小测评</title>
+<style>
+  :root {
+    --bg: #f5f6fb;
+    --card: #ffffff;
+    --ink: #24263a;
+    --muted: #777c94;
+    --line: #e9eaf3;
+    --accent: #6258e8;
+    --accent-2: #8c7cf6;
+    --accent-soft: #efedff;
+    --danger: #e05a6c;
+    --radius: 22px;
+    --level-color: var(--accent);
+    --shadow: 0 18px 48px rgba(46, 48, 89, .08);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob.one { width: 380px; height: 380px; background: #dcd7ff; top: -160px; right: -100px; }
+  .blob.two { width: 320px; height: 320px; background: #ffe0d6; bottom: -140px; left: -110px; }
+  .blob.three { width: 240px; height: 240px; background: #d6f2ea; top: 45%; left: -160px; }
+  @media (max-width: 680px) { .blob { opacity: .35; } }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 44px 20px 64px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .45s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- 介绍页 ---------- */
+  .intro-card { padding: 46px 42px 38px; text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 15px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; font-weight: 700; letter-spacing: .3px;
+  }
+  .eyebrow i { font-style: normal; font-size: 15px; }
+  h1 {
+    margin: 22px 0 10px;
+    font-size: clamp(32px, 6vw, 46px);
+    line-height: 1.25;
+    letter-spacing: -.5px;
+    background: linear-gradient(120deg, #34315c 10%, var(--accent) 60%, #a06ce8 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .tagline { font-size: 17px; font-weight: 600; color: #4b4d68; margin: 0 0 14px; }
+  .desc { color: var(--muted); font-size: 15px; margin: 0 auto 26px; max-width: 500px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; }
+  .chip {
+    padding: 8px 14px; border-radius: 12px; background: #f7f7fc;
+    border: 1px solid var(--line); font-size: 13px; color: #5a5d78;
+  }
+  .chip b { color: var(--accent); }
+
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    border-radius: 14px; padding: 14px 26px;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+  }
+  .btn:focus-visible { outline: 3px solid rgba(98,88,232,.35); outline-offset: 3px; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; box-shadow: 0 12px 26px rgba(98,88,232,.28);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(98,88,232,.34); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+  .btn-primary:disabled { background: #d9dbe8; box-shadow: none; color: #fff; cursor: not-allowed; }
+  .btn-ghost { background: #f5f5fa; color: #5a5d78; border: 1px solid var(--line); }
+  .btn-ghost:hover { background: #efeff7; }
+  .btn-lg { padding: 16px 40px; font-size: 16px; border-radius: 16px; }
+  .arrow { display: inline-block; margin-left: 8px; transition: transform .2s ease; }
+  .btn:hover .arrow { transform: translateX(4px); }
+
+  .fine-print {
+    margin: 24px auto 0; max-width: 520px;
+    font-size: 12px; color: #9a9db1; line-height: 1.7;
+  }
+  details.rules { margin-top: 18px; text-align: left; }
+  details.rules summary {
+    cursor: pointer; list-style: none; text-align: center;
+    font-size: 13px; color: var(--accent); font-weight: 600; padding: 8px;
+  }
+  details.rules summary::-webkit-details-marker { display: none; }
+  details.rules summary::before { content: "▸ "; display: inline-block; transition: transform .2s; }
+  details.rules[open] summary::before { transform: rotate(90deg); }
+  .rules-body {
+    margin-top: 8px; padding: 16px 18px; border-radius: 14px;
+    background: #fafaff; border: 1px solid var(--line);
+    font-size: 13px; color: var(--muted);
+  }
+  .rules-body p { margin: 0 0 8px; }
+  .rules-body p:last-child { margin-bottom: 0; }
+
+  /* ---------- 答题页 ---------- */
+  .quiz-top { padding: 22px 26px 20px; margin-bottom: 16px; }
+  .quiz-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .quiz-title { font-size: 14px; font-weight: 700; color: #4b4d68; }
+  .quiz-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quiz-count b { color: var(--accent); font-size: 17px; }
+  .progress-track { height: 8px; border-radius: 99px; background: #eeeefa; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #a378f4);
+    transition: width .35s cubic-bezier(.2,.7,.3,1);
+  }
+
+  .question-card { padding: 34px 34px 30px; }
+  .question-card.animate { animation: qIn .32s ease both; }
+  @keyframes qIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+  .q-step { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+  .q-text { font-size: clamp(19px, 3.4vw, 23px); line-height: 1.5; margin: 10px 0 4px; font-weight: 700; }
+  .q-hint { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+
+  .options { display: grid; gap: 11px; }
+  .options.shake { animation: shake .35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+  .option {
+    width: 100%; text-align: left; display: flex; align-items: center; gap: 14px;
+    padding: 15px 17px; border-radius: 15px;
+    border: 1.5px solid var(--line); background: #fff;
+    color: #3f425c; font-family: inherit; font-size: 15px; cursor: pointer;
+    transition: border-color .18s, background .18s, transform .18s, box-shadow .18s;
+  }
+  .option:hover { border-color: #c9c3fb; background: #fbfaff; transform: translateX(3px); }
+  .option:focus-visible { outline: 3px solid rgba(98,88,232,.3); outline-offset: 2px; }
+  .option .dot {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #d4d6e4; display: grid; place-items: center;
+    transition: border-color .18s, background .18s;
+  }
+  .option .dot::after {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: #fff; transform: scale(0); transition: transform .18s;
+  }
+  .option.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 6px 16px rgba(98,88,232,.1); color: #35305f; font-weight: 600;
+  }
+  .option.selected .dot { border-color: var(--accent); background: var(--accent); }
+  .option.selected .dot::after { transform: scale(1); }
+
+  .feedback { min-height: 22px; margin: 12px 2px 0; font-size: 13px; color: var(--danger); font-weight: 600; }
+  .feedback:empty { min-height: 0; margin: 0; }
+
+  .quiz-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 12px;
+  }
+  .hint-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--danger); font-size: 13px; font-family: inherit; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .spacer { flex: 1; }
+
+  .sheet-toggle {
+    margin: 20px auto 0; display: block; background: none; border: 0;
+    color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer;
+  }
+  .sheet-toggle:hover { color: var(--accent); }
+  .answer-sheet {
+    margin-top: 12px; padding: 20px 22px;
+  }
+  .sheet-title { font-size: 13px; font-weight: 700; color: #4b4d68; margin-bottom: 12px; }
+  .sheet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+  .sheet-item {
+    aspect-ratio: 1; border-radius: 11px; border: 1.5px solid var(--line);
+    background: #fff; font-family: inherit; font-size: 13px; font-weight: 700;
+    color: #a0a3b8; cursor: pointer; transition: all .18s;
+  }
+  .sheet-item.answered { background: var(--accent-soft); border-color: #cbc4fb; color: var(--accent); }
+  .sheet-item.current { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.06); }
+  .sheet-item:hover { border-color: var(--accent); }
+  .sheet-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+
+  /* ---------- 结果页 ---------- */
+  .result-card { padding: 40px 38px 36px; text-align: center; }
+  .result-kicker { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+  .score-wrap { display: flex; flex-direction: column; align-items: center; margin: 18px 0 6px; }
+  .score-ring {
+    width: 132px; height: 132px; border-radius: 50%;
+    background: conic-gradient(var(--level-color) var(--pct, 0%), #eceef7 0);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 30px rgba(40,40,80,.08);
+  }
+  .score-inner {
+    width: 106px; height: 106px; border-radius: 50%; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-number { font-size: 36px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .score-max { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 18px;
+    padding: 8px 18px; border-radius: 999px;
+    background: color-mix(in srgb, var(--level-color) 13%, white);
+    color: var(--level-color); font-size: 16px; font-weight: 800;
+  }
+  .level-badge .emoji { font-size: 20px; }
+  .level-name { font-size: 21px; margin: 12px 0 8px; }
+  .interpretation { color: var(--muted); font-size: 15px; margin: 0 auto 24px; max-width: 540px; }
+
+  .advice-box { text-align: left; margin-bottom: 24px; }
+  .box-title { font-size: 14px; font-weight: 800; color: #41435f; margin-bottom: 12px; }
+  .advice-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .advice-list li {
+    display: flex; gap: 11px; align-items: flex-start;
+    padding: 13px 15px; border-radius: 13px; background: #f8f8fd;
+    font-size: 14px; color: #55586f;
+  }
+  .advice-list li .mark {
+    flex: 0 0 20px; height: 20px; border-radius: 7px;
+    background: color-mix(in srgb, var(--level-color) 16%, white);
+    color: var(--level-color); display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+  }
+
+  .share-box { text-align: left; margin-bottom: 26px; }
+  .share-text {
+    padding: 16px 18px; border-radius: 14px;
+    background: linear-gradient(135deg, #f7f5ff, #fff6f2);
+    border: 1px dashed #d9d4f5; color: #4b4d68; font-size: 14px;
+  }
+  .copy-btn { margin-top: 10px; padding: 9px 16px; font-size: 13px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .disclaimer {
+    margin-top: 24px; padding: 13px 16px; border-radius: 12px;
+    background: #fafafa; color: #9a9db1; font-size: 12px; line-height: 1.7;
+  }
+
+  @media (max-width: 680px) {
+    .app { padding: 24px 14px 48px; }
+    .intro-card { padding: 34px 22px 30px; }
+    .quiz-top { padding: 18px 20px; }
+    .question-card { padding: 26px 20px 24px; }
+    .result-card { padding: 32px 22px 28px; }
+    .btn-lg { width: 100%; padding: 16px 20px; }
+    .quiz-actions .btn { flex: 1; padding: 13px 12px; }
+    .quiz-actions .hint-link { flex: 0 0 auto; }
+    .sheet-grid { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+    .sheet-legend { flex-wrap: wrap; gap: 10px; }
+  }
+  @media (max-width: 380px) {
+    .sheet-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="blob one"></div><div class="blob two"></div><div class="blob three"></div>
+
+<main class="app">
+
+  <!-- 介绍页 -->
+  <section id="screen-intro" class="screen active">
+    <div class="card intro-card">
+      <span class="eyebrow"><i>✦</i><span id="intro-badge">3 分钟 · 12 道题</span></span>
+      <h1 id="intro-title">心灵能量晴雨表</h1>
+      <p class="tagline" id="intro-tagline">找到属于你的心理能量风格</p>
+      <p class="desc" id="intro-desc"></p>
+      <div class="chips" id="intro-chips"></div>
+      <button class="btn btn-primary btn-lg" id="start-btn">开始测评<span class="arrow">→</span></button>
+      <details class="rules">
+        <summary>测评怎么算分？</summary>
+        <div class="rules-body" id="rules-body"></div>
+      </details>
+      <p class="fine-print" id="intro-disclaimer"></p>
+    </div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-quiz" class="screen">
+    <div class="card quiz-top">
+      <div class="quiz-top-row">
+        <span class="quiz-title" id="quiz-title">心灵能量晴雨表</span>
+        <span class="quiz-count">第 <b id="current-num">1</b> / <span id="total-num">12</span> 题</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="card question-card" id="question-card">
+      <div class="q-step" id="q-step">QUESTION 01</div>
+      <h2 class="q-text" id="q-text"></h2>
+      <p class="q-hint">选一个最贴近你直觉的答案，不用想太久。</p>
+      <div class="options" id="options" role="radiogroup" aria-label="选项"></div>
+    </div>
+
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+
+    <div class="quiz-actions">
+      <button class="btn btn-ghost" id="prev-btn">← 上一题</button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="next-btn">下一题 →</button>
+      <button class="btn btn-primary" id="submit-btn" disabled>提交并查看结果</button>
+    </div>
+
+    <button class="sheet-toggle" id="sheet-toggle">▦ 展开答题卡</button>
+    <div class="card answer-sheet" id="answer-sheet" style="display:none">
+      <div class="sheet-title">答题卡 · 点击题号可跳转</div>
+      <div class="sheet-grid" id="sheet-grid"></div>
+      <div class="sheet-legend">
+        <span><i class="legend-dot" style="background:var(--accent)"></i>当前题</span>
+        <span><i class="legend-dot" style="background:#cbc4fb"></i>已作答</span>
+        <span><i class="legend-dot" style="background:#e9eaf3"></i>未作答</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="screen">
+    <div class="card result-card">
+      <div class="result-kicker">YOUR RESULT · 你的测评结果</div>
+      <div class="score-wrap">
+        <div class="score-ring" id="score-ring">
+          <div class="score-inner">
+            <span class="score-number" id="score-number">0</span>
+            <span class="score-max" id="score-max">/ 36 分</span>
+          </div>
+        </div>
+      </div>
+      <div class="level-badge"><span class="emoji" id="level-emoji">✦</span><span id="level-tag"></span></div>
+      <h2 class="level-name" id="level-name"></h2>
+      <p class="interpretation" id="interpretation"></p>
+
+      <div class="advice-box">
+        <div class="box-title">给你的三个小建议</div>
+        <ul class="advice-list" id="advice-list"></ul>
+      </div>
+
+      <div class="share-box">
+        <div class="box-title">可以复制去分享的一句话</div>
+        <div class="share-text" id="share-text"></div>
+        <button class="btn btn-ghost copy-btn" id="copy-btn">复制文案</button>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" id="restart-btn">重新测一次</button>
+        <button class="btn btn-ghost" id="back-intro-btn">返回介绍</button>
+      </div>
+
+      <div class="disclaimer" id="result-disclaimer"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+ * 全部可配置内容集中在这里：文案 / 题目 / 选项分值 / 等级阈值
+ * 增删题目：在 questions 数组中添加或删除对象即可，进度与总分会自动更新。
+ * 调整评分：修改 scoring.maxPerQuestion 或各选项 score；
+ *           等级使用「占总分的比例」阈值，因此增删题目后等级区间自动适配。
+ * ============================================================ */
+const ASSESSMENT = {
+  meta: {
+    title: '心灵能量晴雨表',
+    tagline: '找到属于你的心理能量风格',
+    description: '这不是考试，没有标准答案。跟着直觉走，看看你的能量更偏向安静蓄力，还是向外发光。',
+    badge: '3 分钟 · 12 道题',
+    chips: ['无需注册', '约 3 分钟', '即时出结果'],
+    disclaimer: '本测评为趣味心理探索工具，结果仅供参考，不构成任何专业心理诊断或医疗建议。如果你正经历持续的情绪困扰，建议寻求专业心理健康服务。',
+    scoringText: '每道题选择一项，按选项分值累加得到总分。分值越高，代表越偏向「向外连接、高能量充电」；分值越低，代表越偏向「向内沉淀、安静蓄力」。两端没有好坏之分。'
+  },
+
+  scoring: {
+    minPerQuestion: 0,
+    maxPerQuestion: 3,
+    note: '总分 = 各题所选选项分值之和'
+  },
+
+  questions: [
+    { text: '忙碌一周后，最让你「回血」的是？', options: [
+      { label: '独自待着，安静看书或追剧', score: 0 },
+      { label: '和一两个亲近的人小聚', score: 1 },
+      { label: '参加热闹的聚会或活动', score: 2 },
+      { label: '说走就走的旅行或新鲜体验', score: 3 }
+    ]},
+    { text: '手机响起一个陌生号码，你的第一反应是？', options: [
+      { label: '有点紧张，希望别接起来', score: 0 },
+      { label: '犹豫一下再接', score: 1 },
+      { label: '正常接起，看看是谁', score: 2 },
+      { label: '接起来还挺期待聊两句', score: 3 }
+    ]},
+    { text: '团队讨论时，你通常的状态是？', options: [
+      { label: '先听，想清楚再说', score: 0 },
+      { label: '偶尔补充一两点', score: 1 },
+      { label: '经常主动发言', score: 2 },
+      { label: '边说边想，越聊越兴奋', score: 3 }
+    ]},
+    { text: '一天结束时，最让你满足的瞬间是？', options: [
+      { label: '完成一件需要专注的事', score: 0 },
+      { label: '把生活安排得井井有条', score: 1 },
+      { label: '和朋友分享今天的趣事', score: 2 },
+      { label: '认识新朋友或学到新东西', score: 3 }
+    ]},
+    { text: '面对计划外的变化，你更像？', options: [
+      { label: '需要一点时间消化', score: 0 },
+      { label: '先看看别人的反应', score: 1 },
+      { label: '快速调整并行动', score: 2 },
+      { label: '变化本身就是乐趣', score: 3 }
+    ]},
+    { text: '你最喜欢的工作环境是？', options: [
+      { label: '安静独立，少被打扰', score: 0 },
+      { label: '小团队，关系稳定', score: 1 },
+      { label: '开放协作，有交流', score: 2 },
+      { label: '热闹多元，随时有新刺激', score: 3 }
+    ]},
+    { text: '心情低落时，你更倾向于？', options: [
+      { label: '自己待着慢慢消化', score: 0 },
+      { label: '写点东西或出去散步', score: 1 },
+      { label: '找朋友聊一聊', score: 2 },
+      { label: '约人出去动一动，换换环境', score: 3 }
+    ]},
+    { text: '一个难忘的周末，更可能是？', options: [
+      { label: '一整天不被打扰的深度时间', score: 0 },
+      { label: '和喜欢的人慢慢吃顿饭', score: 1 },
+      { label: '一场说走就走的短途出行', score: 2 },
+      { label: '连轴转的聚会、市集、展览', score: 3 }
+    ]},
+    { text: '在人群中被注意到时，你通常？', options: [
+      { label: '希望自己能隐身', score: 0 },
+      { label: '有点不自在，但能应对', score: 1 },
+      { label: '比较自然，不太在意', score: 2 },
+      { label: '正好，我喜欢成为焦点', score: 3 }
+    ]},
+    { text: '学习新东西时，你更喜欢？', options: [
+      { label: '自己钻研，按自己的节奏来', score: 0 },
+      { label: '找一两个同好交流', score: 1 },
+      { label: '报名课程和大家一起练', score: 2 },
+      { label: '边实践边认识新伙伴', score: 3 }
+    ]},
+    { text: '朋友临时约你出门，而你正想休息？', options: [
+      { label: '婉拒，休息更重要', score: 0 },
+      { label: '看是谁、去哪儿再决定', score: 1 },
+      { label: '稍微犹豫后还是去了', score: 2 },
+      { label: '立刻换衣服，出发！', score: 3 }
+    ]},
+    { text: '如果给理想生活选一个关键词，你会选？', options: [
+      { label: '清净', score: 0 },
+      { label: '安稳', score: 1 },
+      { label: '丰富', score: 2 },
+      { label: '精彩', score: 3 }
+    ]}
+  ],
+
+  // minRatio：达到该总分占比即进入该等级（从低到高排列）
+  levels: [
+    {
+      minRatio: 0,
+      tag: '静水深流型', emoji: '🌙', color: '#6b74d8', name: '安静，是一种很稳的力量',
+      interpretation: '你的能量更多来自独处与沉淀。你不一定话最多，但往往看得最深、想得最透；比起热闹，你更珍惜可以完全做自己的时间。',
+      advice: [
+        '给自己留固定的「不被打扰时间」，那是你的充电口。',
+        '用低强度、可预期的小社交维持连接，不必勉强自己频繁出场。',
+        '别把「不够外向」当成缺点，深度专注本身就是稀缺能力。'
+      ],
+      share: '我的心理能量风格是「静水深流型」🌙：安静不是退缩，是把力量留给自己。'
+    },
+    {
+      minRatio: 0.34,
+      tag: '温柔续航型', emoji: '🌿', color: '#3fa88a', name: '慢一点，但走得很远',
+      interpretation: '你偏好稳定、熟悉且有分寸的关系和节奏。你既不排斥外面的世界，也需要足够的安全感；温和而有边界，是你最舒服的状态。',
+      advice: [
+        '把大目标拆成小步骤，你的耐心会在长期主义里显现优势。',
+        '偶尔接受一次「不确定的邀请」，给生活增加一点新鲜感。',
+        '累了就直接说，亲近的人通常比你想象中更愿意理解。'
+      ],
+      share: '我的心理能量风格是「温柔续航型」🌿：不急不躁，但一直在自己的节奏里往前走。'
+    },
+    {
+      minRatio: 0.60,
+      tag: '灵动平衡型', emoji: '☀️', color: '#e79a3c', name: '既能独处，也能发光',
+      interpretation: '你有一套灵活的能量切换机制：该专注时能沉下来，该热闹时能放开去。你懂得在不同场合调整自己，这种弹性是很好的心理资源。',
+      advice: [
+        '留意自己的「电量提示」，在切换太频繁时给自己一个缓冲。',
+        '把独处和社交都写进日程，别让任一方被长期挤压。',
+        '你的适应能力很强，也可以允许自己偶尔不做那个照顾气氛的人。'
+      ],
+      share: '我的心理能量风格是「灵动平衡型」☀️：能安静蓄力，也能热闹发光，切换自如就是我的超能力。'
+    },
+    {
+      minRatio: 0.84,
+      tag: '高能发光型', emoji: '✨', color: '#d95f8a', name: '你是自带聚光灯的人',
+      interpretation: '你在与外部世界的连接中获得能量：新的人、新的事、新的想法都让你兴奋。你擅长带动气氛，也容易被生活的可能性吸引。',
+      advice: [
+        '把热情分给真正重要的方向，避免同时开太多「任务窗口」。',
+        '高强度之后安排真正的休息，电量满格才能持续发光。',
+        '给别人一点表达空间，你的感染力会因此更有磁性。'
+      ],
+      share: '我的心理能量风格是「高能发光型」✨：走到哪儿，哪儿就有我的小太阳。'
+    }
+  ]
+};
+
+/* ================= 逻辑部分 ================= */
+const $ = (id) => document.getElementById(id);
+const questions = ASSESSMENT.questions;
+const total = questions.length;
+const maxScore = total * ASSESSMENT.scoring.maxPerQuestion;
+let answers = new Array(total).fill(null);
+let current = 0;
+
+const screens = {
+  intro: $('screen-intro'),
+  quiz: $('screen-quiz'),
+  result: $('screen-result')
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach(el => el.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function answeredCount() { return answers.filter(a => a !== null).length; }
+function firstUnanswered() { return answers.findIndex(a => a === null); }
+
+function initIntro() {
+  $('intro-badge').textContent = ASSESSMENT.meta.badge;
+  $('intro-title').textContent = ASSESSMENT.meta.title;
+  $('intro-tagline').textContent = ASSESSMENT.meta.tagline;
+  $('intro-desc').textContent = ASSESSMENT.meta.description;
+  $('intro-disclaimer').textContent = ASSESSMENT.meta.disclaimer;
+  $('quiz-title').textContent = ASSESSMENT.meta.title;
+  $('result-disclaimer').textContent = ASSESSMENT.meta.disclaimer;
+  $('total-num').textContent = total;
+  $('intro-chips').innerHTML = ASSESSMENT.meta.chips
+    .map(c => `<span class="chip">${c}</span>`).join('');
+  $('rules-body').innerHTML =
+    `<p>${ASSESSMENT.meta.scoringText}</p><p>${ASSESSMENT.scoring.note}：每题 ${ASSESSMENT.scoring.minPerQuestion}–${ASSESSMENT.scoring.maxPerQuestion} 分，满分 ${maxScore} 分。</p>`;
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const card = $('question-card');
+  card.classList.remove('animate');
+  void card.offsetWidth;
+  card.classList.add('animate');
+
+  $('current-num').textContent = current + 1;
+  $('q-step').textContent = 'QUESTION ' + String(current + 1).padStart(2, '0');
+  $('q-text').textContent = q.text;
+  $('feedback').textContent = '';
+
+  $('options').innerHTML = q.options.map((opt, i) => `
+    <button class="option ${answers[current] === i ? 'selected' : ''}" role="radio"
+      aria-checked="${answers[current] === i}" data-index="${i}" type="button">
+      <span class="dot"></span><span>${opt.label}</span>
+    </button>`).join('');
+
+  $('options').querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => selectOption(Number(btn.dataset.index)));
+  });
+
+  $('prev-btn').style.visibility = current === 0 ? 'hidden' : 'visible';
+  const isLast = current === total - 1;
+  $('next-btn').style.display = isLast ? 'none' : 'inline-block';
+  $('submit-btn').style.display = isLast ? 'inline-block' : 'none';
+  updateSubmitState();
+  updateProgress();
+  renderSheet();
+}
+
+function selectOption(index) {
+  answers[current] = index;
+  $('feedback').textContent = '';
+  $('options').querySelectorAll('.option').forEach((btn, i) => {
+    const on = i === index;
+    btn.classList.toggle('selected', on);
+    btn.setAttribute('aria-checked', String(on));
+  });
+  updateProgress();
+  renderSheet();
+  updateSubmitState();
+}
+
+function updateProgress() {
+  const done = answeredCount();
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $('progress-fill').style.width = pct + '%';
+  $('progress-track').setAttribute('aria-valuenow', pct);
+}
+
+function updateSubmitState() {
+  const remaining = total - answeredCount();
+  const submit = $('submit-btn');
+  submit.disabled = remaining > 0;
+  const feedback = $('feedback');
+  if (current === total - 1 && remaining > 0) {
+    feedback.innerHTML = `还有 <b>${remaining}</b> 题未作答，补全后即可提交。`;
+  } else {
+    feedback.textContent = '';
+  }
+}
+
+function goTo(index) {
+  current = Math.max(0, Math.min(total - 1, index));
+  renderQuestion();
+}
+
+function validateCurrent() {
+  if (answers[current] === null) {
+    $('feedback').textContent = '请先选择一个答案再继续～';
+    const box = $('options');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    return false;
+  }
+  return true;
+}
+
+function renderSheet() {
+  $('sheet-grid').innerHTML = answers.map((a, i) => `
+    <button type="button" class="sheet-item ${a !== null ? 'answered' : ''} ${i === current ? 'current' : ''}"
+      data-index="${i}" aria-label="第 ${i + 1} 题${a !== null ? '已作答' : '未作答'}">${i + 1}</button>`).join('');
+  $('sheet-grid').querySelectorAll('.sheet-item').forEach(btn => {
+    btn.addEventListener('click', () => goTo(Number(btn.dataset.index)));
+  });
+}
+
+function computeResult() {
+  const score = answers.reduce((sum, idx, i) => sum + questions[i].options[idx].score, 0);
+  const ratio = maxScore ? score / maxScore : 0;
+  let level = ASSESSMENT.levels[0];
+  ASSESSMENT.levels.forEach(l => { if (ratio >= l.minRatio) level = l; });
+  return { score, level, ratio };
+}
+
+function showResult() {
+  const { score, level, ratio } = computeResult();
+  const root = document.documentElement;
+  root.style.setProperty('--level-color', level.color);
+  $('score-ring').style.setProperty('--pct', (ratio * 100).toFixed(1) + '%');
+  $('score-number').textContent = score;
+  $('score-max').textContent = '/ ' + maxScore + ' 分';
+  $('level-emoji').textContent = level.emoji;
+  $('level-tag').textContent = level.tag;
+  $('level-name').textContent = level.name;
+  $('interpretation').textContent = level.interpretation;
+  $('advice-list').innerHTML = level.advice
+    .map((a, i) => `<li><span class="mark">${i + 1}</span><span>${a}</span></li>`).join('');
+  $('share-text').textContent = level.share;
+  $('copy-btn').textContent = '复制文案';
+  showScreen('result');
+}
+
+function startQuiz() {
+  answers = new Array(total).fill(null);
+  current = 0;
+  $('answer-sheet').style.display = 'none';
+  $('sheet-toggle').textContent = '▦ 展开答题卡';
+  renderQuestion();
+  showScreen('quiz');
+}
+
+$('start-btn').addEventListener('click', startQuiz);
+$('prev-btn').addEventListener('click', () => goTo(current - 1));
+$('next-btn').addEventListener('click', () => {
+  if (validateCurrent()) goTo(current + 1);
+});
+$('submit-btn').addEventListener('click', () => {
+  if (answeredCount() < total) {
+    const idx = firstUnanswered();
+    if (idx !== -1) goTo(idx);
+    $('feedback').textContent = '还有题目未作答，已帮你跳转到第一道未答题。';
+    return;
+  }
+  showResult();
+});
+$('sheet-toggle').addEventListener('click', () => {
+  const sheet = $('answer-sheet');
+  const opening = sheet.style.display === 'none';
+  sheet.style.display = opening ? 'block' : 'none';
+  $('sheet-toggle').textContent = opening ? '▦ 收起答题卡' : '▦ 展开答题卡';
+});
+$('restart-btn').addEventListener('click', startQuiz);
+$('back-intro-btn').addEventListener('click', () => showScreen('intro'));
+$('copy-btn').addEventListener('click', async () => {
+  const text = $('share-text').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  $('copy-btn').textContent = '已复制 ✓';
+  setTimeout(() => { $('copy-btn').textContent = '复制文案'; }, 2000);
+});
+
+initIntro();
+</script>
+</body>
+</html>
